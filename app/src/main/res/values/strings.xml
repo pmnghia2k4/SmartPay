@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">SmartPay</string>
+    <string name="recovery_scheme" translatable="false">smartpay</string>
+</resources>

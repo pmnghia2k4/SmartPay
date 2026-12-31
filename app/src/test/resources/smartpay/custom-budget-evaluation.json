@@ -1,0 +1,39 @@
+{
+  "Học tập": [
+    "Lệ phí thi chứng chỉ tin học", "Nộp học phí học kỳ hai", "hoc them ly thay Dung",
+    "Lớp guitar tối thứ ba", "Khóa học thiết kế đồ họa", "Học online môn giải tích"
+  ],
+  "Y tế": [
+    "Trả chi phí nha khoa", "Khám mắt định kỳ", "vien phi cho em gai",
+    "Mua thuốc cảm cúm", "Xét nghiệm tại phòng khám An Bình", "Tiêm ngừa tháng tám"
+  ],
+  "Giải trí": [
+    "Hai vé rạp CGV cuối tuần", "Tiền hát karaoke nhóm", "spotify goi sinh vien",
+    "Đăng ký Netflix cả nhà", "Vé đêm nhạc ngoài trời", "Mua vé khu vui chơi trẻ em"
+  ],
+  "Du lịch": [
+    "Cọc homestay Hội An", "Thuê phòng khách sạn 2 đêm", "tour da lat 3 ngay",
+    "Đặt resort ven biển", "Tiền vé tham quan danh thắng", "Đặt chỗ nghỉ lễ ở Sapa"
+  ],
+  "Thể thao": [
+    "Đá bóng sân mini", "Gia hạn gym 3 tháng", "tien san cau long toi nay",
+    "Thẻ bơi tháng bảy", "Đặt sân tennis 18h", "Tập yoga buổi sáng"
+  ],
+  "Điện thoại": [
+    "Nap the sim di dong", "Gói cước 4G tháng 9", "Đóng cước điện thoại cho bố",
+    "Nạp data dùng cuối tuần", "Mua dung lượng 5G", "Thanh toán thuê bao trả sau"
+  ],
+  "Thú cưng": [
+    "Mua pate cho mèo con", "Thức ăn cho chó nhỏ", "cat ve sinh cho meo",
+    "Viện thú y thú cưng", "Tắm cắt lông cho chó", "Hạt cho mèo ở nhà"
+  ],
+  "Quà tặng": [
+    "Mừng cưới bạn đại học", "Quà tân gia nhà mới", "tien li xi cho cac chau",
+    "Mua quà sinh nhật em trai", "Quà biếu dịp lễ", "Phong bì đám hỏi"
+  ],
+  "UNKNOWN": [
+    "Cảm ơn bạn đã hỗ trợ", "Chuyển khoản theo hẹn", "Trả nợ tiền khám nha khoa", "Tiền ứng trước",
+    "Hoàn tiền đặt tour", "NGUYEN VAN MINH CK", "Nộp phí thường niên thẻ", "Gửi lại hôm qua",
+    "Tiền thuốc và học phí", "Nạp vào ví điện tử", "Đã nhận đủ", "Trả góp mua điện thoại"
+  ]
+}

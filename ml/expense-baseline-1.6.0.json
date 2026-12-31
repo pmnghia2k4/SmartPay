@@ -1,0 +1,9 @@
+{
+  "version": "1.6.0",
+  "training": 1065,
+  "modelSha256": "484107c3d2a51442929ba21d06758012c2c6660a322f3df6de7b083d7f8e90e5",
+  "datasetSha256": "0275b40210fe002e56107f03d902ad9233f054ed932dcca2657fec7d4cc6fdd8",
+  "customSha256": "3700a8fe4a7e65096ad2cc8549cae1173228c1338e9468a31270b9c8a01a0d2c",
+  "base": {"correct": 63, "suggested": 63, "abstainedUnknown": 20},
+  "custom": {"correct": 42, "suggested": 42, "abstainedUnknown": 12}
+}

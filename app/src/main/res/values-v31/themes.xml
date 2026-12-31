@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SmartPay.Starting" parent="Theme.SmartPay">
+        <item name="android:windowSplashScreenBackground">@color/smartpay_splash</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/smartpay_splash_icon</item>
+        <item name="android:windowBackground">@drawable/smartpay_start</item>
+        <item name="android:statusBarColor">@color/smartpay_splash</item>
+        <item name="android:navigationBarColor">@color/smartpay_splash</item>
+    </style>
+</resources>

@@ -1,0 +1,19 @@
+{
+  "previous": {
+    "correct": 622,
+    "suggested": 650,
+    "total": 1065
+  },
+  "current": {
+    "correct": 669,
+    "suggested": 691,
+    "total": 1065
+  },
+  "trainingSha256": "9dccfea89bbaada76aa0e19e366f2c57a2171f2a993e45579c963b44eafe63a9",
+  "full": {
+    "correct": 792,
+    "suggested": 824,
+    "total": 1257
+  },
+  "modelSha256": "6579af9643194b0e44fed293a2352bbf6be8f3dc051f7bb569e8c0023b694bbb"
+}

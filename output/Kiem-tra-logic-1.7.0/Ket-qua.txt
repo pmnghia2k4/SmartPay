@@ -1,0 +1,188 @@
+﻿SmartPay 1.7.0 · 29/12/2026 · Gói kiểm tra com.example.smartpay.qa trên API 37
+Bản chính debug · SHA-256 82c3fe5bebbbadd526a08a9ea3c8f6bef084f979327e09e4c6699cb3e941ec87
+Android Lint (debug) · 24 cảnh báo, 0 lỗi
+Kiểm thử JVM · {'tests': 169, 'skipped': 0, 'failures': 0, 'errors': 0}
+  com.example.smartpay.AccountMonitorTest · 6
+  com.example.smartpay.AmountFieldTest · 3
+  com.example.smartpay.BankFormatCompatibilityTest · 7
+  com.example.smartpay.BankNotificationParserTest · 17
+  com.example.smartpay.BudgetAdviceTest · 7
+  com.example.smartpay.BudgetIndependenceTest · 8
+  com.example.smartpay.BudgetTest · 5
+  com.example.smartpay.CustomBudgetClassifierTest · 5
+  com.example.smartpay.ExampleUnitTest · 1
+  com.example.smartpay.ExpenseClassifierTest · 10
+  com.example.smartpay.ExpenseEvaluationTest · 1
+  com.example.smartpay.ForecastReplayTest · 1
+  com.example.smartpay.NotificationIntakeTest · 19
+  com.example.smartpay.PasswordRecoveryTest · 2
+  com.example.smartpay.PersonalCategoriesTest · 6
+  com.example.smartpay.ProvisionalTotalsTest · 7
+  com.example.smartpay.ReviewScheduleTest · 4
+  com.example.smartpay.SpendingForecastTest · 5
+  com.example.smartpay.SpendingLoopTest · 12
+  com.example.smartpay.SpendingPatternsTest · 14
+  com.example.smartpay.TransactionAccuracyTest · 5
+  com.example.smartpay.UserProfileTest · 2
+  com.example.smartpay.WalletBackupCodecTest · 17
+  com.example.smartpay.WalletBalanceTest · 5
+Web · npm.cmd test, npm.cmd run lint và npm.cmd run build thành công.
+8/8 kiểm thử SQL trên PGlite và 6/6 kiểm thử giao diện bằng Vitest.
+
+Nhật ký từ AndroidJUnitRunner · lượt chạy ban đầu
+
+storage.log
+com.example.smartpay.NotificationInboxTest:................
+com.example.smartpay.NotificationRepositoryTest:...
+com.example.smartpay.WalletDatabaseTest:..
+com.example.smartpay.WalletBalanceDeviceTest:....
+com.example.smartpay.TransactionChangesDeviceTest:....
+com.example.smartpay.PersonalizationDeviceTest:.....
+com.example.smartpay.WalletBackupTest:.....
+com.example.smartpay.SpendingLoopStorageTest:....
+
+Time: 87.614
+
+OK (43 tests)
+
+account.log
+com.example.smartpay.AccountFlowsTest:
+Error in consentRequiresTheEndOfTermsAndResetsForAnotherEmail(com.example.smartpay.AccountFlowsTest):
+java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Cuộn đến cuối để mở ô đồng ý.' (ignoreCase: false) is not displayed!
+	at androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:34)
+	at com.example.smartpay.AccountFlowsTest.consentRequiresTheEndOfTermsAndResetsForAnotherEmail(AccountFlowsTest.kt:35)
+...
+com.example.smartpay.AccountLockDeviceTest:...
+com.example.smartpay.GuestEntryDeviceTest:.
+com.example.smartpay.RecoveryDeviceTest:....
+com.example.smartpay.ProfileScreenTest:..
+com.example.smartpay.GuestHomeTest:..
+com.example.smartpay.AppearanceScreenTest:..
+
+Time: 64.819
+There was 1 failure:
+1) consentRequiresTheEndOfTermsAndResetsForAnotherEmail(com.example.smartpay.AccountFlowsTest)
+java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Cuộn đến cuối để mở ô đồng ý.' (ignoreCase: false) is not displayed!
+	at androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:34)
+	at com.example.smartpay.AccountFlowsTest.consentRequiresTheEndOfTermsAndResetsForAnotherEmail(AccountFlowsTest.kt:35)
+
+FAILURES!!!
+Tests run: 18,  Failures: 1
+
+ui.log
+com.example.smartpay.SmartPayScreenTest:...........
+Error in planRecordAndReviewFormAConnectedJourney(com.example.smartpay.SmartPayScreenTest):
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Lưu giao dịch' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:402)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at com.example.smartpay.SmartPayScreenTest.planRecordAndReviewFormAConnectedJourney(SmartPayScreenTest.kt:668)
+............
+com.example.smartpay.BudgetPlanScreenTest:...
+com.example.smartpay.AdviceScreenTest:.........
+com.example.smartpay.RefundReviewTest:....
+com.example.smartpay.TransactionChangesScreenTest:...
+com.example.smartpay.WalletBalanceScreenTest:.....
+
+Time: 130.622
+There was 1 failure:
+1) planRecordAndReviewFormAConnectedJourney(com.example.smartpay.SmartPayScreenTest)
+java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Lưu giao dịch' (ignoreCase: false))
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:402)
+	at androidx.compose.ui.test.AndroidActions.performClickImpl(Actions.android.kt:23)
+	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:60)
+	at com.example.smartpay.SmartPayScreenTest.planRecordAndReviewFormAConnectedJourney(SmartPayScreenTest.kt:668)
+
+FAILURES!!!
+Tests run: 48,  Failures: 1
+
+reminders.log
+com.example.smartpay.ReminderDeviceTest:..
+com.example.smartpay.WalletAlertDeviceTest:..
+com.example.smartpay.ReminderScreenTest:..
+com.example.smartpay.WalletAlertScreenTest:.....
+
+Time: 27.502
+
+OK (11 tests)
+
+Phép đo, đối chiếu và chạy lại. Không tính vào mẫu số 120.
+
+audit.log
+com.example.smartpay.LinkAudit:AUDIT pendingPriority=FOOD confirmedPriority=null wallet=905000 total=95000
+.AUDIT before=900000 adjusted=1000000 mirror=1100000 dismissed=1100000 expense=0
+.AUDIT previousMonthReview=1 canConfirmUsingCurrentMonth=false nextStep=ADD_TRANSACTION priorMonthBudget=null
+.AUDIT refundReviewBanner=1 afterClick=2 dayCount=2 netExpense=100000
+.
+com.example.smartpay.JourneyAudit:...
+
+Time: 59.031
+
+OK (7 tests)
+
+consistency.log
+com.example.smartpay.ConsistencyAudit:AUDIT bill reserved=300000 dailyAfterReserve=588 editorMax=18235 defaultGoal=9000 fromGym=true move=143000
+.AUDIT bank localSamples=1 otherSamples=0 sameTransactions=true
+.AUDIT pair expected=1000000 A=1500000 B=1500000 pairedRows=1 income=500000
+.
+
+Time: 2.627
+
+OK (3 tests)
+
+repeat.log
+com.example.smartpay.AccountFlowsTest:
+Error in consentRequiresTheEndOfTermsAndResetsForAnotherEmail(com.example.smartpay.AccountFlowsTest):
+java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Cuộn đến cuối để mở ô đồng ý.' (ignoreCase: false) is not displayed!
+	at androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:34)
+	at com.example.smartpay.AccountFlowsTest.consentRequiresTheEndOfTermsAndResetsForAnotherEmail(AccountFlowsTest.kt:35)
+...
+
+Time: 13.903
+There was 1 failure:
+1) consentRequiresTheEndOfTermsAndResetsForAnotherEmail(com.example.smartpay.AccountFlowsTest)
+java.lang.AssertionError: Assert failed: The component with Text + InputText + EditableText contains 'Cuộn đến cuối để mở ô đồng ý.' (ignoreCase: false) is not displayed!
+	at androidx.compose.ui.test.AssertionsKt.assertIsDisplayed(Assertions.kt:34)
+	at com.example.smartpay.AccountFlowsTest.consentRequiresTheEndOfTermsAndResetsForAnotherEmail(AccountFlowsTest.kt:35)
+
+FAILURES!!!
+Tests run: 4,  Failures: 1
+Phép đo giao diện có xét kích thước. Mật độ 420 dpi, nội dung vừa khung.
+
+termsFit.log
+com.example.smartpay.TermsAudit:AUDIT emailFirst=true signup/login/close/read/prompt=[1, 0, 1, 1, 0] scroll=0.0 max=0.0
+.AUDIT emailFirst=false signup/login/close/read/prompt=[1, 0, 1, 1, 0] scroll=0.0 max=0.0
+.
+
+Time: 8.142
+
+OK (2 tests)
+Mật độ 495 dpi. Cần cuộn hết 354 px. Sau đó chạy lại bài gốc ở cùng mật độ.
+
+termsCompact.log
+com.example.smartpay.TermsAudit:AUDIT emailFirst=true signup/login/close/read/prompt=[1, 0, 1, 0, 1] scroll=0.0 max=354.0
+AUDIT emailFirst=true signup/login/close/read/prompt=[1, 0, 1, 0, 1] scroll=0.0 max=354.0
+.AUDIT emailFirst=false signup/login/close/read/prompt=[1, 0, 1, 0, 1] scroll=0.0 max=354.0
+AUDIT emailFirst=false signup/login/close/read/prompt=[1, 0, 1, 0, 1] scroll=0.0 max=354.0
+.
+
+Time: 10.791
+
+OK (2 tests)
+
+termsCompactOriginal.log
+com.example.smartpay.AccountFlowsTest:.
+
+Time: 7.038
+
+OK (1 test)

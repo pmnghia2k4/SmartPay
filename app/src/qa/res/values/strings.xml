@@ -1,0 +1,3 @@
+<resources>
+    <string name="recovery_scheme" translatable="false">smartpay-qa</string>
+</resources>

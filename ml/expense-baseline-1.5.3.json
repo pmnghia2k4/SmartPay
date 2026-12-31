@@ -1,0 +1,16 @@
+{
+  "version": "1.5.3",
+  "training": 166,
+  "modelSha256": "de1ad1ebe814aa46264fc488ae67c5f6bd75efaa93ee651562d4854e8ce11078",
+  "datasetSha256": "0275b40210fe002e56107f03d902ad9233f054ed932dcca2657fec7d4cc6fdd8",
+  "hybrid": {
+    "suggested": 46,
+    "correct": 39,
+    "abstainedUnknown": 16
+  },
+  "bank": {
+    "suggested": 39,
+    "correct": 34,
+    "abstainedUnknown": 17
+  }
+}

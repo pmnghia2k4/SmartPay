@@ -1,0 +1,9 @@
+// Additional probes for this audit only. The application's normal source sets stay unchanged.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.android.sourceSets.getByName('androidTest').kotlin.srcDir(
+                project.rootProject.file('output/Kiem-tra-lien-ket-1.6.0/probes'))
+        }
+    }
+}
