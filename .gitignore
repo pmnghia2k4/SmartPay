@@ -1,18 +1,40 @@
+# Local Android Studio and Gradle state
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+/.idea/
+.gradle/
+.kotlin/
 .DS_Store
-/build
+/build/
+/app/build/
 /captures
 .externalNativeBuild
 .cxx
+
+# Machine-specific configuration and signing material
 local.properties
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.key
+*.pem
+/supabase/*.local.sql
+
+# Submission files, screenshots and local audit reports
+/output/
+/docs/Tien-do-SmartPay-*.md
+/app/release/
+*.apk
+*.aab
+*.log
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+
+# Python environments and caches
 /.venv/
 __pycache__/
-/supabase/*.local.sql
+*.pyc
