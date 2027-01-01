@@ -13,8 +13,8 @@ android {
         applicationId = "com.example.smartpay"
         minSdk = 26
         targetSdk = 37
-        versionCode = 16
-        versionName = "1.7.2"
+        versionCode = 17
+        versionName = "1.7.3"
 
         testInstrumentationRunner = "com.example.smartpay.SmartPayTestRunner"
         manifestPlaceholders["appLabel"] = "@string/app_name"

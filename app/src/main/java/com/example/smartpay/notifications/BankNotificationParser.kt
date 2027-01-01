@@ -48,9 +48,12 @@ object BankNotificationParser {
     private val transferPreamble = Regex("""\bchuyen (?:khoan|tien)\b\s*[:=-]?\s*""")
     private val statusLabel = Regex("""\b(?:trang thai|ket qua|status|result)\s*[:=]""")
     private val memoEnd = Regex("""[;|]|\.\s+|\b(?:trang thai|ket qua|status|result)\s*[:=]""")
-    private val balancePrefix = Regex(
-        """\b(?:so du|sdtk|sdkd|sd|balance)(?: (?:kha dung|kd|moi|hien tai|thuc te|con lai|cuoi(?: ky| ngay)?|sau (?:gd|giao dich)))?""" +
-            """(?: (?:cua )?(?:tk|tai khoan))?(?: vcb)?[ *x#\d]*[:=]?\s*$""")
+    // A balance field starts at its label. Its qualifiers and their order vary by bank.
+    private val balanceLabel = Regex("""\b(?:so du|sdtk|sdkd|sd|balance)(?![a-z])""")
+    // "GD" alone can be part of "Số dư sau GD". Require a separator or an account ID.
+    private val movementAmountLabel = Regex(
+        """(?:\b(?:so tien(?: gd| giao dich)?|ps|phat sinh|transaction amount)|""" +
+            """(?:[;|│.:]|\b(?:tk|tai khoan)[: ]*[*x#\d]+)\s*(?:gd|giao dich))\s*[:=]?\s*$""")
     private val vcbMovement = Regex("""\bso du tk vcb [*x\d]+[:=]?\s*$""")
     private val movementTime = Regex("""^\s+luc \d{1,2}[:/-]\d{1,2}""")
     private val movementHeading = Regex("""\b(?:bien dong|thay doi) (?:so du|sd)\s*[:=]?\s*$""")
@@ -59,7 +62,8 @@ object BankNotificationParser {
     private val credit = phrases("ghi co|bao co|ps co|phat sinh co|da nhan|vua nhan|nhan duoc|nhan tien|duoc cong|da cong|credited|da hoan tien|hoan tien thanh cong|refunded")
     private val refund = phrases("hoan tien|hoan tra giao dich|refund|refunded")
     private val separateFee = phrases("thu phi|tru phi|phi ngan hang|phi thuong nien|phi duy tri|bank fee")
-    private val debit = phrases("ghi no|bao no|ps no|phat sinh no|bi tru|da tru|da chuyen|vua chuyen",
+    // "Thẻ ghi nợ" names a debit card and does not itself describe a debit.
+    private val debit = phrases("(?<!the )ghi no|bao no|ps no|phat sinh no|bi tru|da tru|da chuyen|vua chuyen",
         "chuyen (?:tien|khoan) thanh cong|thanh toan thanh cong|da thanh toan|rut tien thanh cong|da rut|debited")
     private val direction = Regex(credit.pattern + "|" + debit.pattern)
     private val labelSeparator = Regex("""\s*[:=]?\s*""")
@@ -192,21 +196,30 @@ object BankNotificationParser {
         // The sender controls the transfer description. Never book a number quoted inside it.
         val paymentFields = text.take(memo.find(text)?.range?.first ?: text.length)
         var candidate: Pair<Long, Boolean>? = null
+        var fieldStart = 0
         for (match in money.findAll(paymentFields)) {
-            val prefix = text.substring((match.range.first - 100).coerceAtLeast(0), match.range.first)
+            // A previous amount ends its field.
+            val field = paymentFields.substring(fieldStart, match.range.first)
+            fieldStart = match.range.last + 1
+            val prefix = field.takeLast(100)
             val sign = match.groups[1]?.value ?: (match.groupValues[3] + match.groupValues[4])
             if (sign.length > 1) continue
             if (feePrefix.containsMatchIn(prefix) && !(sign == "-" && candidate == null &&
                     separateFee.containsMatchIn(prefix) && !foreignAmount.containsMatchIn(prefix))) continue
-            if (balancePrefix.containsMatchIn(prefix)) {
+            // A masked amount has no numeric match. Reset the direction at the balance
+            // label too, so "ghi nợ *** VND. Số dư ..." never spends the balance.
+            val balance = balanceLabel.findAll(field).lastOrNull()
+            val directionContext = if (balance == null) prefix else field.substring(balance.range.last + 1).takeLast(100)
+            val last = direction.findAll(directionContext).lastOrNull()
+            if (balance != null && last == null) {
                 // A VCB change can start with "Số dư TK VCB", but a balance alone is not a payment.
                 val timedChange = vcbMovement.containsMatchIn(prefix) &&
                     movementTime.containsMatchIn(text.substring(match.range.last + 1))
-                if (sign.isEmpty() || !(timedChange || movementHeading.containsMatchIn(prefix))) continue
+                if (sign.isEmpty() || !(timedChange || movementHeading.containsMatchIn(prefix) ||
+                        movementAmountLabel.containsMatchIn(prefix))) continue
             }
             val amount = parseVnd(match.groups[2]?.value ?: match.groupValues[5]) ?: continue
-            val last = direction.findAll(prefix).lastOrNull()
-            val afterLabel = last?.let { prefix.substring(it.range.last + 1) }.orEmpty()
+            val afterLabel = last?.let { directionContext.substring(it.range.last + 1) }.orEmpty()
             val income = if (sign.isNotEmpty()) {
                 // A signed field that contradicts its own debit/credit label is ambiguous.
                 if (last != null && labelSeparator.matches(afterLabel) && credit.matches(last.value) != (sign == "+")) return null

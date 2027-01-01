@@ -28,6 +28,29 @@ class NotificationInboxTest {
         finally { database.close(); context.deleteDatabase(name) }
     }
 
+    @Test fun maskedDebitWaitsForReadableReceiptInsteadOfBookingTheBalance() = withDatabase { db, inbox ->
+        val masked = NotificationEnvelope("bank", "event", 1_000, 1_000,
+            text = "TK **1234 ghi nợ *** VND. Số dư tài khoản hiện tại: 1.900.000 VND. Mã GD: FT9123456")
+        val readable = masked.copy(text = masked.text.replace("*** VND", "100.000 VND"))
+        db.setBalance(db.snapshot("2026-11").balance, 2_000_000L, opening = true)
+        inbox.stage(NotificationIntake.prepare(masked, "Bank"))
+        assertEquals(0, inbox.processBatch(setOf("bank")))
+        val before = db.snapshot("2026-11")
+        assertTrue(before.transactions.isEmpty())
+        assertTrue(before.provisionalTransactions.isEmpty())
+        assertEquals(2_000_000L, before.balance.amount)
+
+        inbox.stage(NotificationIntake.prepare(readable, "Bank"))
+        assertEquals(1, inbox.processBatch(setOf("bank")))
+        for (event in listOf(masked, readable)) {
+            inbox.stage(NotificationIntake.prepare(event, "Bank", recovered = true))
+        }
+        assertEquals(0, inbox.processBatch(setOf("bank")))
+        val after = db.snapshot("2026-11")
+        assertEquals(100_000L, after.transactions.single().amount)
+        assertEquals(1_900_000L, after.balance.amount)
+    }
+
     @Test fun crossBankReferencesAndReplaysPreserveWalletTotals() = withDatabase { db, inbox ->
         val sources = setOf("test.ps", "test.spaces", "test.fields", "test.vcb")
         fun receive(source: String, key: String, text: String, lines: List<String> = emptyList()) =

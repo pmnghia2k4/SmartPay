@@ -1,11 +1,21 @@
 package com.example.smartpay
 
+import com.example.smartpay.data.WalletBalance
+import com.example.smartpay.data.WalletSnapshot
+import com.example.smartpay.data.selectProvisionalTransactions
 import com.example.smartpay.notifications.*
 import org.junit.Assert.*
 import org.junit.Test
 
 /** Synthetic fixtures only. See docs/Thong-bao-ngan-hang.md for evidence and limits per family. */
 class BankFormatCompatibilityTest {
+    private val balanceLabels = listOf(
+        "Số dư tài khoản hiện tại", "Số dư khả dụng sau giao dịch", "SD TK sau GD",
+        "SDTK khả dụng sau GD", "Số dư TK **1234 tại ngân hàng sau giao dịch",
+        "Số dư khả dụng của tài khoản thanh toán", "Available balance after transaction",
+        "Số dư thẻ ghi nợ", "Số dư sau khi giao dịch"
+    )
+
     private fun notice(text: String, title: String = "", lines: List<String> = emptyList()) =
         NotificationEnvelope("test.bank", "fixture", 500, 500, title = title, text = text, lines = lines)
 
@@ -89,6 +99,54 @@ class BankFormatCompatibilityTest {
             assertNull(label, BankNotificationParser.parse("TK **001 ghi nợ 10 USD│$label: 4.000.000 VNĐ"))
             checkMovement(label, notice("TK **001 ghi có 120.000 VNĐ│$label: -4.000.000 VNĐ"), 120000)
         }
+    }
+
+    @Test fun maskedMovementMustNotChangeWalletEvenOnRecovery() {
+        val opening = WalletBalance(0).checkpoint(2_000_000, opening = true)
+        for (label in balanceLabels) {
+            val body = "TK **1234 ghi nợ *** VND. $label: 1.900.000 VND. Mã GD: FT9123456"
+            for (recovered in listOf(false, true)) {
+                val entries = NotificationIntake.prepare(notice(body), "Test", recovered)
+                val provisional = selectProvisionalTransactions(entries, emptySet(), emptySet(), emptySet())
+                val wallet = WalletSnapshot(provisionalTransactions = provisional, balanceHistory = listOf(opening))
+                assertEquals(body, 2_000_000L, wallet.balance.amount)
+                assertTrue(body, entries.none { it.amount != null || it.state == ImportState.PENDING })
+            }
+            assertNull(label, BankNotificationParser.parse("TK **1234 ghi có ***. $label: VND +1,900,000"))
+            assertNull(label, BankNotificationParser.parse("TK **1234 | $label: -1.900.000 VNĐ"))
+        }
+    }
+
+    @Test fun extendedBalanceLabelsDoNotHideReadablePayments() {
+        for (label in balanceLabels) {
+            checkMovement(label, notice("TK **1234 ghi nợ 100.000 VND. $label: 1.900.000 VND"), -100_000)
+            checkMovement(label, notice("TK **1234 ghi có VND 100,000\n$label: VND +2,100,000"), 100_000)
+        }
+        checkMovement("balance first", notice("SD TK sau GD: 1.900.000 VND | TK **1234 ghi nợ 100.000 VND"), -100_000)
+        checkMovement("heading", notice("Biến động số dư: -100.000 VND. SD TK sau GD: 1.900.000 VND"), -100_000)
+        checkMovement("labelled field", notice("Biến động số dư | Số tiền GD: +100.000 VND"), 100_000)
+        checkMovement("debit card", notice("Thẻ ghi nợ VISA -100.000 VND. Số dư thẻ ghi nợ: 1.900.000 VND"), -100_000)
+    }
+
+    @Test fun balanceDoesNotInheritDebitFromTitleOrNeighbouringFields() {
+        val balance = "Số dư tài khoản hiện tại: 1.900.000 VND"
+        val title = "TK **1234 ghi nợ *** VND"
+        for (input in listOf(notice(balance, title), notice("", title, listOf(balance, "Mã GD: FT9123456")),
+            notice("").copy(bigText = "$title\n$balance"))) {
+            assertTrue(input.toString(), NotificationIntake.prepare(input, "Test").none { it.amount != null })
+        }
+    }
+
+    @Test fun maskedReceiptInBatchDoesNotHideOrInflateOtherTransactions() {
+        val input = notice("", lines = listOf(
+            "TK **1234 ghi nợ *** VND. Số dư tài khoản hiện tại: 1.900.000 VND. Mã GD: FT900001",
+            "TK **1234 ghi có 20.000 VND. SD TK sau GD: 1.920.000 VND. Mã GD: FT900002",
+            "TK **1234 ghi nợ 50.000 VND. Số dư khả dụng sau giao dịch: 1.870.000 VND. Mã GD: FT900003"
+        )).copy(isGroupSummary = true)
+        val entries = NotificationIntake.prepare(input, "Test")
+        val totals = selectProvisionalTransactions(entries, emptySet(), emptySet(), emptySet())
+        assertEquals(2, entries.count { it.state == ImportState.PENDING })
+        assertEquals(-30_000L, WalletSnapshot(provisionalTransactions = totals).balance.amount)
     }
 
     @Test fun neverGuessFromAmbiguousPendingOrNonTransactionContent() {
