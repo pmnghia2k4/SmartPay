@@ -1,19 +1,24 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import type { AuthChangeEvent, AuthError, User } from '@supabase/supabase-js'
+import type { LogEntry } from '../src/api'
 import App from '../src/App'
+
+type AuthListener = (event: AuthChangeEvent, session: { user: Pick<User, 'id'> } | null) => void
+type SignInResult = { error: Pick<AuthError, 'code'> | null }
 
 const backend = vi.hoisted(() => {
   vi.stubEnv('VITE_SUPABASE_URL', 'https://example.test')
   vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test')
-  let notify = () => {}
+  let notify: AuthListener = () => {}
   const auth = {
-    onAuthStateChange(cb) {
+    onAuthStateChange(cb: AuthListener) {
       notify = cb
       cb('INITIAL_SESSION', null)
       return { data: { subscription: { unsubscribe: () => { notify = () => {} } } } }
     },
-    signInWithPassword: vi.fn(async () => {
+    signInWithPassword: vi.fn(async (): Promise<SignInResult> => {
       notify('SIGNED_IN', { user: { id: 'admin' } })
       return { error: null }
     }),
@@ -37,9 +42,9 @@ const overview = {
     day: '2026-11-' + String(i + 1).padStart(2, '0'), amount: i === 29 || i === 1 ? 1 : 0,
   })),
 }
-const button = name => screen.getByRole('button', { name })
-const click = name => fireEvent.click(button(name))
-const change = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name })
+const click = (name: string | RegExp) => fireEvent.click(button(name))
+const change = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -48,7 +53,7 @@ beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () { this.open = true }
   HTMLDialogElement.prototype.close = function () { this.open = false }
   let member = user
-  const events = []
+  const events: LogEntry[] = []
   backend.rpc.mockImplementation(async (name, params) => {
     switch (name) {
       case 'smartpay_admin_overview': return { data: { ...overview, active: member.is_active ? 2 : 1, recent: [member, me] } }
@@ -118,7 +123,7 @@ test('searches, locks only with a reason, unlocks using the latest revision and 
   await dashboard()
   click(/Đang hoạt động/)
   await screen.findByText('2 tài khoản')
-  expect(screen.getByLabelText('Trạng thái').value).toBe('active')
+  expect(screen.getByLabelText<HTMLSelectElement>('Trạng thái').value).toBe('active')
   change('Tìm người dùng', ' Hà An ')
   await screen.findByText('1 tài khoản')
   expect(backend.rpc).toHaveBeenCalledWith('smartpay_admin_users', { p_status: 'active', p_page: 1, p_query: 'Hà An' })
